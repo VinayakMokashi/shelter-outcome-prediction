@@ -2,7 +2,7 @@ DATASET DESCRIPTION
 ===================
 
 Number of Rows: 135206
-Number of Features: 14
+Number of Features: 13 (plus the target, outcome_type)
 
 
 FEATURES
@@ -40,7 +40,7 @@ FEATURES
    Type: Categorical
    Unique Values: 2
    Categories: 0 (no name), 1 (has name)
-   Meaning: Whether the animal had a name when it entered the shelter
+   Meaning: Whether the intake record has a name (intake and outcome names match for every animal, so the name may have been given during the stay)
 
 7. intake_month_num
    Type: Numeric (Cyclical)

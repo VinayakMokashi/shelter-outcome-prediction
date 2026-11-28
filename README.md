@@ -15,6 +15,7 @@ Given who an animal is and how it arrived (species, age, sex, intake type/condit
 - **Task:** multiclass classification of `outcome_type` (6 classes).
 - **Species:** cats and dogs only.
 - **Constraint (no data leakage):** only features known *at intake* are used. Outcome-time fields (e.g. age/sex recorded at outcome, outcome datetime) are dropped so the model reflects a realistic "predict-at-arrival" scenario.
+- **Caveat:** `HasName` comes from the intake table, but its names match the outcome table for every animal (noted in `Data_Extraction.ipynb`), so it may record a name given during the stay rather than at arrival.
 - **Class imbalance:** outcomes are highly imbalanced (Adoption and Transfer dominate; Died is rare). Models are evaluated with the **macro-averaged F2 score**, which weights recall higher than precision and treats every class equally — important when the rare outcomes are the ones we most want to catch.
 
 ---
@@ -23,7 +24,7 @@ Given who an animal is and how it arrived (species, age, sex, intake type/condit
 
 Source: [Austin Animal Center Intakes & Outcomes](https://data.austintexas.gov/) (open data).
 
-After cleaning, merging intakes with outcomes, and engineering features, the modelling table has **135,206 rows** and **14 features**. A full column-by-column description is in [`data/Dataset Description.txt`](data/Dataset%20Description.txt). In brief:
+After cleaning, merging intakes with outcomes, and engineering features, the modelling table has **135,206 rows**, **13 features** and the target. A full column-by-column description is in [`data/Dataset Description.txt`](data/Dataset%20Description.txt). In brief:
 
 | Feature | Type | Notes |
 |---|---|---|
@@ -31,7 +32,7 @@ After cleaning, merging intakes with outcomes, and engineering features, the mod
 | `intake_type` | categorical | Stray, Owner Surrender, Public Assist, … |
 | `intake_condition` | categorical | Normal, Injured, Sick, Neonatal, … (20 values) |
 | `animal_type` | categorical | Cat or Dog |
-| `HasName` | binary | did the animal have a name at intake |
+| `HasName` | binary | whether the intake record has a name (see the caveat above) |
 | `intake_month_num`, `intake_weekday_num`, `intake_hour` | cyclical | encoded as sine/cosine pairs |
 | `breed`, `color` | high-cardinality categorical | 2,716 breeds / 616 colors |
 | `intactness` | categorical | intact / not_intact / unknown (spay-neuter status) |
@@ -62,26 +63,30 @@ data/
 
 1. **Data extraction & cleaning** — merge intakes and outcomes on animal, keep cats/dogs, drop leakage-prone columns, derive `intactness`/`sex`, and build `visit_count` and `HasName`.
 2. **Feature engineering** — split intake datetime into month/weekday/hour and encode them **cyclically** (sin/cos); one-hot encode categoricals; standard-scale numerics.
-3. **Modelling** — four model families, each tuned over a hyperparameter grid across **5 random seeds** with a **60/20/20 train/validation/test split**. Class imbalance is handled with class weights. The primary metric is **macro F2**.
+3. **Modelling** — four model families, each tuned over a hyperparameter grid across **5 random seeds** with a **stratified 60/20/20 train/validation/test split**. Class imbalance is handled with class weights. The primary metric is **macro F2**.
 4. **Interpretation** — permutation importance, XGBoost's built-in importances, and **SHAP** (global + local explanations) to understand *why* the model predicts what it does.
 
-> ⚙️ For tractable tuning, the modelling notebooks fit on a **10% stratified sample** (~13.5k rows → 8,112 train / 2,704 val / 2,705 test). See the config cell in each `Finals_*` notebook.
+> ⚙️ For tractable tuning, the modelling notebooks fit on a **10% random sample** (13,521 rows → 8,112 train / 2,704 val / 2,705 test), drawn with `df.sample(frac=0.1, random_state=42)` in each `Finals_*` notebook.
+
+> **Fixed in code, not yet re-run:** the intake/outcome filter in `Data_Extraction.ipynb` compared age strings alphabetically (so '9 months' counted as older than '10 months') and removed 10,368 of the 145,603 merged rows. It now compares intake and outcome dates. The row counts, scores and plots in this README come from the run before this fix.
 
 ---
 
 ## Results
 
-Models are compared against a baseline that always predicts the majority-ish class (**test macro F2 = 0.137**). All numbers are **mean ± std across 5 seeds**.
+Models are compared against a baseline that always predicts the majority class, Adoption (**test macro F2 = 0.1365**). All numbers are **mean ± std across 5 seeds**.
 
 | Model | Validation F2 | Test F2 |
 |---|---|---|
-| **XGBoost** ⭐ | **0.387 ± 0.006** | **0.375 ± 0.015** |
-| SVM (RBF) | 0.381 ± 0.018 | 0.375 ± 0.014 |
-| Random Forest | 0.376 ± 0.006 | 0.372 ± 0.007 |
-| Logistic Regression (ElasticNet) | 0.343 ± 0.010 | 0.341 ± 0.022 |
-| Baseline | — | 0.137 |
+| **XGBoost** ⭐ | **0.3867 ± 0.0060** | **0.3746 ± 0.0154** |
+| SVM (RBF) | 0.3811 ± 0.0175 | 0.3747 ± 0.0136 |
+| Random Forest | 0.3761 ± 0.0061 | 0.3723 ± 0.0065 |
+| Logistic Regression (ElasticNet) | 0.3425 ± 0.0098 | 0.3410 ± 0.0221 |
+| Baseline | — | 0.1365 |
 
-All models roughly **triple** the baseline F2. **XGBoost** was selected as the final model (best validation score, competitive test score, and fast, interpretable). Its tuned configuration favors shallow trees (`max_depth = 3`, light L1/L2 regularization) with early stopping.
+Validation F2 comes from the single configuration with the best mean validation score across the 5 seeds. Test F2 averages the best model from each seed, and those can differ in configuration (XGBoost's per-seed best models used `max_depth` 5, 10, 20, 5 and 3).
+
+XGBoost, SVM and random forest reach about **2.7x** the baseline F2. **XGBoost** was selected as the final model for its best mean validation score, though its lead over SVM (0.3867 vs 0.3811) is smaller than SVM's seed-to-seed std (0.0175), and the two are tied on test. The configuration with the best mean validation F2 uses `max_depth = 3` with no L1/L2 regularization (`reg_alpha = 0`, `reg_lambda = 0`) and early stopping.
 
 <p align="center">
   <img src="figures/aggregated_test_scores.png" width="48%" alt="Aggregated test scores across models"/>
@@ -90,7 +95,7 @@ All models roughly **triple** the baseline F2. **XGBoost** was selected as the f
 
 ### What drives the predictions (SHAP)
 
-Global SHAP importances show that **intake condition, intake type, age, spay/neuter status, and whether the animal has a name** are the strongest drivers of outcome.
+Global SHAP importances (absolute SHAP values summed over the 2,705 test rows and all classes) rank **age at intake** first, then a **Normal intake condition** and **having no name** (see the `HasName` caveat above). Four of the six time-of-intake terms (sine and cosine of weekday, hour and month) come 4th to 7th, ahead of species and intake type; spay/neuter status comes 14th (intact) and 16th (not intact). Permutation importance agrees on the top three but ranks owner-surrender intake 4th and has only one time term (`intake_hour_sin`, 17th) in its top 20.
 
 <p align="center">
   <img src="figures/global_shap_importance.png" width="60%" alt="Global SHAP feature importance"/>

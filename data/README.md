@@ -13,4 +13,4 @@ and place them here:
 | `merged_outcomes_intakes.csv` | Intakes joined to outcomes (output of `Data_Extraction.ipynb`) |
 | `data_for_modelling.csv` | Cleaned, feature-engineered modelling table (output of `Exploration.ipynb`) |
 
-The dataset has **135,206 rows** and **14 features**; the target is `outcome_type` (6 classes).
+The dataset has **135,206 rows** and **13 features**; the target is `outcome_type` (6 classes).
