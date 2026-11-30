@@ -16,7 +16,7 @@ Common conventions across the modelling notebooks:
 - Stratified 60/20/20 train/validation/test split, repeated over random seeds `[1, 2, 3, 4, 5]`.
 - Primary metric: **macro-averaged F2** (recall-weighted, class-balanced).
 - Preprocessing via a scikit-learn `ColumnTransformer` (standard-scale numerics, one-hot encode categoricals, sin/cos encode cyclical time features).
-- For tractable tuning, fitting is done on a 10% random sample of the full dataset (13,521 rows).
+- For tractable tuning, fitting is done on a 10% random sample of the full dataset (14,547 rows).
 - Tuning artifacts are saved to `../results/pipeline_results_<model>.pkl`.
 
 > Data (`../data/*.csv`) and result artifacts (`../results/*.pkl`) are downloaded separately — see the main [README](../README.md).

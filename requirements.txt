@@ -1,5 +1,5 @@
 # pip alternative to data1030.yml (Conda).
-# Tested with Python 3.12.10.
+# Tested with Python 3.12.10; the Nov 2026 re-run used Python 3.12.3 with these versions.
 numpy==2.2.5
 pandas==2.2.3
 polars==1.27.1

@@ -1,7 +1,7 @@
 DATASET DESCRIPTION
 ===================
 
-Number of Rows: 135206
+Number of Rows: 145471
 Number of Features: 13 (plus the target, outcome_type)
 
 
@@ -62,12 +62,12 @@ FEATURES
 
 10. breed
     Type: Categorical
-    Unique Values: 2716 (too many to list)
+    Unique Values: 2760 (too many to list)
     Meaning: The breed of the animal
 
 11. color
     Type: Categorical
-    Unique Values: 616 (too many to list)
+    Unique Values: 623 (too many to list)
     Meaning: The color of the animal
 
 
@@ -93,4 +93,7 @@ Full Austin Animal Center dataset (not stored in this repo):
 
 - Drive folder: https://drive.google.com/drive/folders/1wF2DhvBdwzhu8MxORFRXhM7_FQDj2ZdW?usp=sharing
 - Place downloaded files in `data/` before running the code.
+- Until they are re-uploaded, the two processed CSVs there (merged_outcomes_intakes.csv,
+  data_for_modelling.csv) predate the Nov 2026 data fix; running Data_Extraction.ipynb and
+  Exploration.ipynb writes the corrected ones.
 
