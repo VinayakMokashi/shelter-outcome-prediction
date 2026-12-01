@@ -3,8 +3,8 @@
 Saved model/tuning artifacts (`.pkl`). These files are large (hundreds of MB each) and are
 **not** stored in this repo. Download them from the
 [results Drive folder](https://drive.google.com/drive/folders/1rUGrAiCm9zcT76vAWFSQJfdOqtGtUpvF?usp=sharing)
-and place them here. Until they are re-uploaded, the pickles in that folder predate the Nov 2026
-data fix (see the main [README](../README.md#approach)); re-running the notebooks writes the corrected ones here.
+and place them here. They come from the 30 Nov 2026 re-run on the fixed data (see the main
+[README](../README.md#approach)).
 
 | File | Description |
 |---|---|

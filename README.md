@@ -46,8 +46,6 @@ The raw and processed CSVs are large and are **not stored in this repo**. Downlo
 
 - **Data (CSVs):** https://drive.google.com/drive/folders/1wF2DhvBdwzhu8MxORFRXhM7_FQDj2ZdW?usp=sharing
 
-> Until they are re-uploaded, the two processed CSVs in that folder (`merged_outcomes_intakes.csv`, `data_for_modelling.csv`) are the versions from before the data fix described under [Approach](#approach). Running `Data_Extraction` and `Exploration` on the raw CSVs writes the corrected ones.
-
 Expected files in `data/` after download:
 
 ```
@@ -185,8 +183,6 @@ Run the notebooks in `src/` in the order listed above. `Data_Extraction` → `Ex
 Training/tuning is compute-heavy, so the saved artifacts are hosted separately. Download them into `results/`:
 
 - **Results (.pkl artifacts):** https://drive.google.com/drive/folders/1rUGrAiCm9zcT76vAWFSQJfdOqtGtUpvF?usp=sharing
-
-> Until they are re-uploaded, the pickles in that folder come from the run before the data fix described under [Approach](#approach). Re-running the notebooks writes the corrected ones to `results/`.
 
 Then load, e.g. the final XGBoost model. The saved preprocessors refer to two helper functions by name, so define `encode_cyclical` and `get_cyclical_feature_names` first (copy them, with `import numpy as np` and `import pandas as pd`, from the fifth cell of `SHAP_XGB - Local+Global.ipynb` or of any `Finals_*` notebook). Otherwise `pickle.load` fails with `AttributeError: Can't get attribute 'encode_cyclical'`.
 
